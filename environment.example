@@ -1,0 +1,17 @@
+# Website settings. For local work:  cp environment.example .env.local
+# On your host, add the same names in its environment settings, then rebuild:
+# the values are fixed at build time.
+# Everything here ends up in the browser, so never put a secret in this file.
+
+# Address of the backend, ending in /api/v1
+# Live: https://api.scanplume.site/api/v1
+VITE_API_URL=http://localhost:8085/api/v1
+
+# Google OAuth client ID of type "Web application". Empty hides Google sign-in.
+VITE_GOOGLE_CLIENT_ID=
+
+# Play Store link of the app. Leave empty until it is published.
+VITE_PLAY_URL=
+
+# Address shown on the support and legal pages
+VITE_SUPPORT_EMAIL=support@scanplume.site

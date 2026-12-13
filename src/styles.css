@@ -1,0 +1,44 @@
+@font-face { font-family: Anek; src: url('/AnekBangla.ttf') format('truetype'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap }
+:root { --desk: #E9EDF5; --sheet: #fff; --ink: #1B2350; --soft: #535C86; --line: #CBD2E4; --iris: #3A4FC9; --marker: #FFC933; --stamp: #B52840 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 1.125rem/1.55 Anek, system-ui, sans-serif }
+h1, h2, h3 { font-stretch: 88%; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; margin: 0 0 .6em }
+h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 720 } h2 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); font-weight: 680 } h3 { font-size: 1.5rem; font-weight: 650 }
+a { color: var(--iris); text-underline-offset: .18em } p { max-width: 62ch; margin: 0 0 1em }
+:focus-visible { outline: 3px solid var(--iris); outline-offset: 3px; border-radius: 4px }
+button, input { font: inherit; color: inherit }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-stretch: 88%; font-size: 1.5rem; color: var(--ink); text-decoration: none }
+.top, .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 2rem; padding-block: 1.25rem }
+.top nav, .foot nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem } .foot { padding-block: 2.5rem; color: var(--soft) }
+.btn { border: 0; border-radius: 99px; background: var(--iris); color: #fff; padding: .8rem 1.6rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; justify-self: start }
+.btn:hover { filter: brightness(1.08) } .btn:disabled { opacity: .6; cursor: default } .btn.marker { background: var(--marker); color: var(--ink) } .btn.danger { background: var(--stamp) }
+.plain { background: none; border: 0; color: var(--iris); cursor: pointer; padding: .4rem; font-weight: 550 } .plain:disabled { color: var(--soft); cursor: default }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; padding-block: clamp(2rem, 6vw, 5rem) clamp(3rem, 8vw, 7rem) }
+.lead { font-size: 1.3rem; color: var(--soft); max-width: 40ch; margin-bottom: 1.6em } .soon { font-weight: 600 }
+.desk { perspective: 1100px; display: grid; place-items: center; min-height: 470px }
+.paper { --fold: 46px; position: relative; overflow: hidden; width: min(330px, 80vw); padding: 2.4rem 2rem 2.6rem; background: var(--sheet); clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%); animation: flatten 1.5s .3s cubic-bezier(.3, 1.25, .5, 1) both }
+.paper::before { content: ''; position: absolute; top: 0; right: 0; width: var(--fold); height: var(--fold); background: var(--marker); border-bottom-left-radius: 12px }
+.paper b { font-size: 1.9rem; display: block; line-height: 1.3 } .paper p { display: flex; justify-content: space-between; margin: .5rem 0 } .paper hr { border: 0; border-top: 1.5px solid var(--line); margin: 1.1rem 0 } .paper .sum { font-weight: 700; font-size: 1.35rem }
+.sweep { position: absolute; inset: 0 0 auto; height: 90px; background: linear-gradient(transparent, rgb(255 201 51 / .55)); border-bottom: 3px solid var(--marker); transform: translateY(-110px); animation: sweep 1.5s 1.5s cubic-bezier(.5, 0, .4, 1) }
+@keyframes flatten { from { transform: rotateX(38deg) rotateZ(-17deg) skewX(7deg) scale(.82); filter: brightness(.82) sepia(.18) } }
+@keyframes sweep { to { transform: translateY(520px) } }
+
+.tools { padding-bottom: 5rem } .tools dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2rem 3rem; margin: 2rem 0 0 }
+.tools dt { font-weight: 650; font-size: 1.3rem } .tools dd { margin: .2rem 0 0; color: var(--soft) }
+.deal { background: var(--ink); color: #fff; padding-block: clamp(3rem, 7vw, 5.5rem) }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1.5rem; margin: 2rem 0 } .sheet { background: var(--sheet); color: var(--ink); padding: 2rem; border-radius: 4px; min-height: 190px } .sheet img { vertical-align: middle } .sheet small { color: var(--soft) }
+.closing { padding-block: clamp(3rem, 7vw, 5.5rem) 2rem }
+.prose { max-width: 760px; padding-block: 2rem 4rem } .prose h1 { font-size: clamp(2.2rem, 5vw, 3.2rem) } .prose h2 { font-size: 1.5rem; margin-top: 1.8em }
+
+.form { display: grid; gap: 1.1rem; max-width: 420px; margin-block: 1.5rem } .form p { margin: 0 } .form label, .search { display: grid; gap: .3rem; font-weight: 550 }
+input:not([type=checkbox]) { background: var(--sheet); border: 1.5px solid #8A93B4; border-radius: 12px; padding: .65rem .9rem; width: 100%; font-weight: 400 } .form .check { display: flex; gap: .6rem; align-items: center } .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--iris) }
+.error { color: var(--stamp); font-weight: 550 }
+.gate { display: grid; place-content: center; min-height: 100vh; width: min(420px, 100% - 2.5rem); margin: auto } .gate h1 { font-size: 2.3rem; margin: 0 } .gate .form { max-width: none; width: min(420px, 100vw - 2.5rem) }
+.admin { font-size: 1rem } .admin header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; background: var(--sheet); padding: .8rem clamp(1rem, 4vw, 2.5rem) } .admin header nav { flex: 1; display: flex; gap: .5rem }
+.admin nav button { background: none; border: 0; padding: .5rem 1rem; border-radius: 99px; cursor: pointer; font-weight: 550 } .admin nav button[aria-current=true] { background: var(--desk) }
+.admin main { padding: 2rem clamp(1rem, 4vw, 2.5rem); max-width: 1300px } .summary { font-size: 1.3rem; max-width: none } .search { max-width: 360px; margin-block: 1.5rem }
+.scroll { overflow-x: auto; background: var(--sheet); border-radius: 12px } table { border-collapse: collapse; width: 100%; white-space: nowrap } th, td { text-align: left; padding: .7rem 1.1rem; border-bottom: 1px solid var(--desk) } th { color: var(--soft); font-weight: 550 } .pager { margin-top: 1rem }
+@media (max-width: 800px) { .hero { grid-template-columns: 1fr; gap: 1rem } .desk { min-height: 400px } }
+@media (prefers-reduced-motion: reduce) { .paper, .sweep { animation: none } }
