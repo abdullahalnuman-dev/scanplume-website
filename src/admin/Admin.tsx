@@ -1,100 +1,68 @@
-import { useCallback, useEffect, useState, type SubmitEvent } from 'react'
-import { api, getSession, messageOf, signOut, type AdConfig, type Stats, type UserPage } from '../api'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { getSession, signOut } from '../api'
+import { Meta } from '../Doc'
 import SignIn from '../SignIn'
+import Account from './Account'
+import Activity from './Activity'
+import Ads from './Ads'
+import { Frame } from './kit'
+import Overview from './Overview'
+import UserPage from './UserPage'
+import Users from './Users'
+import './admin.css'
+
+const icons = {
+  Overview: 'M4 13h6V4H4zm0 7h6v-4H4zm10 0h6v-9h-6zm0-16v4h6V4z',
+  Users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m0 2c-3.3 0-7 1.6-7 4.4V20h14v-2.6C16 14.6 12.3 13 9 13m7.5-2a3 3 0 1 0-1.7-5.5 5.5 5.5 0 0 1 0 5 3 3 0 0 0 1.7.5m.8 2.200c1 .9 1.7 2.2 1.7 4.200V20h4v-2.600c0-2.2-2.9-3.7-5.7-4.2',
+  Ads: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m6 3.500v7l6-3.500z',
+  Activity: 'M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6zm-1 4v5l4.2 2.5 1-1.600L13 12V8zm4-4v2h3v3h2V4z',
+  Account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m0 2c-3.7 0-8 1.8-8 4.500V20h16v-1.500c0-2.7-4.3-4.5-8-4.5',
+}
+const pages: [keyof typeof icons, string][] = [['Overview', '/admin'], ['Users', '/admin/users'], ['Ads', '/admin/ads'], ['Activity', '/admin/activity'], ['Account', '/admin/account']]
 
 export default function Admin() {
   const [role, setRole] = useState(getSession()?.user.role)
-  const [tab, setTab] = useState<'users' | 'ads'>('users')
-  const leave = async () => { await signOut(); setRole(undefined) }
+  const [why, setWhy] = useState('')
+  const [toast, setToast] = useState('')
+  const timer = useRef(0)
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
 
-  if (!role) return <section className="gate"><h1>Scanplume admin</h1><SignIn onDone={s => setRole(s.user.role)} /></section>
-  if (role !== 'ADMIN') return <section className="gate"><h1>This account is not an admin</h1><button className="btn" onClick={leave}>Sign in as someone else</button></section>
-  return (
-    <div className="admin">
-      <header>
-        <span className="brand"><img src="/mark.svg" alt="" width="30" />Admin</span>
-        <nav>
-          <button aria-current={tab === 'users'} onClick={() => setTab('users')}>Users</button>
-          <button aria-current={tab === 'ads'} onClick={() => setTab('ads')}>Ad pacing</button>
-        </nav>
-        <button className="plain" onClick={leave}>Sign out</button>
-      </header>
-      <main>{tab === 'users' ? <Users /> : <Ads />}</main>
-    </div>
+  const say = useCallback((text: string) => { setToast(text); clearTimeout(timer.current); timer.current = window.setTimeout(() => setToast(''), 5000) }, [])
+  const ended = useCallback((reason: string) => { void signOut(); setRole(undefined); setWhy(reason) }, [])
+  const leave = () => ended('')
+
+  if (role !== 'ADMIN') return (
+    <section className="gate">
+      <Meta title="Admin" />
+      <img src="/icon.svg" alt="" width="56" height="56" />
+      {role ? <><h1>This account is not an admin</h1><p>Ask an admin to give it access, or use another account.</p><button className="btn" onClick={leave}>Sign in as someone else</button></>
+        : <><h1>Scanplume admin</h1>{why && <p role="status">{why}</p>}<SignIn onDone={s => { setWhy(''); setRole(s.user.role) }} /></>}
+    </section>
   )
-}
-
-const day = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-
-function Users() {
-  const [stats, setStats] = useState<Stats>()
-  const [data, setData] = useState<UserPage>()
-  const [q, setQ] = useState('')
-  const [page, setPage] = useState(0)
-  const [error, setError] = useState('')
-
-  const load = useCallback(() => api<UserPage>('GET', `/admin/users?q=${encodeURIComponent(q)}&page=${page}`), [q, page])
-  useEffect(() => { api<Stats>('GET', '/admin/stats').then(setStats, e => setError(messageOf(e))) }, [])
-  useEffect(() => {
-    let live = true // ignore answers to searches that have been replaced
-    const t = setTimeout(() => load().then(d => { if (live) { setData(d); setError('') } }, e => live && setError(messageOf(e))), 200)
-    return () => { live = false; clearTimeout(t) }
-  }, [load])
-
-  async function toggle(id: string, enabled: boolean) {
-    try { await api('PATCH', `/admin/users/${id}`, { enabled }); setData(await load()) } catch (e) { setError(messageOf(e)) }
-  }
   return (
-    <>
-      {stats && <p className="summary"><b>{stats.users}</b> accounts, <b>{stats.newThisWeek}</b> new this week, <b>{stats.activeThisMonth}</b> active this month, <b>{stats.googleLinked}</b> use Google.</p>}
-      <label className="search">Find a user<input type="search" value={q} onChange={e => { setQ(e.target.value); setPage(0) }} placeholder="Username or email" /></label>
-      {error && <p className="error" role="alert">{error}</p>}
-      {data && (data.items.length ? (
-        <div className="scroll"><table>
-          <thead><tr><th>User</th><th>Email</th><th>Plan</th><th>Joined</th><th>Last active</th><th>Status</th><th /></tr></thead>
-          <tbody>{data.items.map(u => (
-            <tr key={u.id}>
-              <td>{u.username}{u.role === 'ADMIN' && ' (admin)'}</td><td>{u.email}</td><td>{u.plan === 'PREMIUM' ? 'Premium' : 'Free'}</td>
-              <td>{day(u.createdAt)}</td><td>{day(u.lastSeenAt)}</td><td>{u.enabled ? 'Active' : 'Turned off'}</td>
-              <td>{u.role !== 'ADMIN' && <button className="plain" onClick={() => toggle(u.id, !u.enabled)}>{u.enabled ? 'Turn off' : 'Turn on'}</button>}</td>
-            </tr>))}</tbody>
-        </table></div>
-      ) : <p>No one matches “{q}”.</p>)}
-      {data && data.pages > 1 && <p className="pager"><button className="plain" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button> Page {page + 1} of {data.pages} <button className="plain" disabled={page + 1 >= data.pages} onClick={() => setPage(page + 1)}>Next</button></p>}
-    </>
-  )
-}
-
-const fields: [keyof Omit<AdConfig, 'adsEnabled'>, string, number, number][] = [
-  ['actionsBetweenInterstitials', 'Finished actions between ads', 2, 50],
-  ['minSecondsBetweenInterstitials', 'Seconds between ads', 60, 86400],
-  ['quietSecondsAfterReward', 'Quiet seconds after a rewarded ad', 0, 86400],
-  ['maxInterstitialsPerDay', 'Most ads per day', 0, 20],
-  ['graceActions', 'First actions with no ad', 0, 50],
-  ['minSupportedVersion', 'Oldest supported app version code', 1, 1e9],
-]
-
-function Ads() {
-  const [cfg, setCfg] = useState<AdConfig>()
-  const [note, setNote] = useState('')
-  const [error, setError] = useState('')
-  useEffect(() => { api<AdConfig>('GET', '/config').then(setCfg, e => setError(messageOf(e))) }, [])
-
-  async function save(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault(); setNote(''); setError('')
-    try { setCfg(await api<AdConfig>('PUT', '/admin/config', cfg)); setNote('Saved. Apps pick this up the next time they open.') } catch (err) { setError(messageOf(err)) }
-  }
-  if (!cfg) return error ? <p className="error" role="alert">{error}</p> : null
-  return (
-    <form className="form" onSubmit={save}>
-      <p>These limits apply to full-screen ads between actions. Ads people choose to watch are not affected.</p>
-      <label className="check"><input type="checkbox" checked={cfg.adsEnabled} onChange={e => setCfg({ ...cfg, adsEnabled: e.target.checked })} />Show ads between actions</label>
-      {fields.map(([k, label, min, max]) => (
-        <label key={k}>{label}<input type="number" required min={min} max={max} value={Number.isNaN(cfg[k]) ? '' : cfg[k]} onChange={e => setCfg({ ...cfg, [k]: e.target.valueAsNumber })} /></label>
-      ))}
-      {error && <p className="error" role="alert">{error}</p>}
-      {note && <p role="status">{note}</p>}
-      <button className="btn">Save ad pacing</button>
-    </form>
+    <Frame value={{ say, ended }}>
+      <div className="admin">
+        <Meta title="Admin" />
+        <aside>
+          <span className="brand"><img src="/icon.svg" alt="" width="34" height="34" />Scanplume</span>
+          <nav aria-label="Admin">{pages.map(([name, to]) => <NavLink key={name} to={to} end={to === '/admin'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>{name}</NavLink>)}</nav>
+          <button onClick={leave}>Sign out</button>
+        </aside>
+        <main>
+          <Routes>
+            <Route index element={<Overview />} />
+            <Route path="users" element={<Users />} />
+            <Route path="users/:id" element={<UserPage />} />
+            <Route path="ads" element={<Ads />} />
+            <Route path="activity" element={<Activity />} />
+            <Route path="account" element={<Account leave={leave} />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </main>
+        <div className="toast" role="status">{toast && <p>{toast}</p>}</div>
+      </div>
+    </Frame>
   )
 }

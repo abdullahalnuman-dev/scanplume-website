@@ -13,7 +13,7 @@ h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 720; line-height: 1 } h
 a { color: var(--iris); text-underline-offset: .18em; text-decoration-thickness: 1px } p { max-width: 62ch; margin: 0 0 1em; text-wrap: pretty }
 img { display: block; max-width: 100%; height: auto }
 :focus-visible { outline: 3px solid var(--iris); outline-offset: 3px; border-radius: 6px }
-button, input { font: inherit; color: inherit }
+button, input, select { font: inherit; color: inherit }
 .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto }
 .skip { position: absolute; left: -999px } .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--sheet); padding: .6rem 1rem }
 .brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-stretch: 88%; font-size: 1.5rem; color: var(--ink); text-decoration: none }
@@ -70,14 +70,10 @@ figcaption { color: #CDD3F3; font-size: .95rem; margin-top: .9rem; text-align: c
 .plain-page { padding-block: clamp(3rem, 9vw, 7rem) } .plain-page h1, .leave h1 { font-size: clamp(2.3rem, 5vw, 3.6rem) }
 .leave { display: grid; grid-template-columns: 1fr 400px; gap: 2rem clamp(2rem, 7vw, 6rem); align-items: start; padding-top: clamp(1.5rem, 4vw, 3.5rem) } .leave .text h2 { font-size: 1.4rem; margin-top: 1.6em } .panel { position: sticky; top: 1.5rem; background: var(--sheet); border-radius: 26px; padding: clamp(1.4rem, 3vw, 2.2rem) } .panel h2 { font-size: 1.5rem } .panel .form { margin-bottom: 0 }
 
-.form { display: grid; gap: 1.1rem; max-width: 420px; margin-block: 1.5rem } .form p { margin: 0 } .form label, .search { display: grid; gap: .3rem; font-weight: 550 }
-input:not([type=checkbox]) { background: var(--sheet); border: 1.5px solid #8A93B4; border-radius: 12px; padding: .65rem .9rem; width: 100%; font-weight: 400 } .form .check { display: flex; gap: .6rem; align-items: center } .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--iris) }
+.form { display: grid; gap: 1.1rem; max-width: 420px; margin-block: 1.5rem } .form p { margin: 0 } .form label { display: grid; gap: .3rem; font-weight: 550 }
+input:not([type=checkbox], [type=range], [type=radio]), select { background: var(--sheet); border: 1.5px solid #8A93B4; border-radius: 12px; padding: .65rem .9rem; width: 100%; font-weight: 400 } .form .check { display: flex; gap: .6rem; align-items: center } .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--iris) }
+.form .plain { justify-self: start; padding-inline: 0 }
 .error { color: var(--stamp); font-weight: 550 }
-.gate { display: grid; place-content: center; min-height: 100vh; width: min(420px, 100% - 2.5rem); margin: auto } .gate h1 { font-size: 2.3rem; margin: 0; line-height: 1.1 } .gate .form { max-width: none; width: min(420px, 100vw - 2.5rem) }
-.admin { font-size: 1rem } .admin header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; background: var(--sheet); padding: .8rem clamp(1rem, 4vw, 2.5rem) } .admin header nav { flex: 1; display: flex; gap: .5rem }
-.admin nav button { background: none; border: 0; padding: .5rem 1rem; border-radius: 99px; cursor: pointer; font-weight: 550 } .admin nav button[aria-current=true] { background: var(--desk) }
-.admin main { padding: 2rem clamp(1rem, 4vw, 2.5rem); max-width: 1300px } .summary { font-size: 1.3rem; max-width: none } .search { max-width: 360px; margin-block: 1.5rem }
-.scroll { overflow-x: auto; background: var(--sheet); border-radius: 12px } table { border-collapse: collapse; width: 100%; white-space: nowrap } th, td { text-align: left; padding: .7rem 1.1rem; border-bottom: 1px solid var(--desk) } th { color: var(--soft); font-weight: 550 } .pager { margin-top: 1rem }
 @media (max-width: 960px) {
   .hero > div, .tools, .langs > div, .sides, .faq, .doc, .leave { grid-template-columns: minmax(0, 1fr) } .doc > header { grid-column: 1 }
   .steps ol { grid-template-columns: 1fr; gap: 2.5rem } .steps li { grid-template: auto / 1fr 240px; grid-row: auto; align-items: center; gap: 2rem } .steps .phone, .side .phone { height: 360px } .side .phone { border-bottom: 0; border-radius: 34px 34px 0 0 }

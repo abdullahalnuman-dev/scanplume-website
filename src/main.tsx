@@ -58,7 +58,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="delete-account" element={<DeleteAccount />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+        <Route path="admin/*" element={<Suspense fallback={null}><Admin /></Suspense>} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

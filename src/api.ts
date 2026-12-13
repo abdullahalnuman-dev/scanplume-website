@@ -3,12 +3,20 @@ export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@scan
 export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 
 export interface User {
-  id: string; username: string; email: string; displayName: string; role: 'USER' | 'ADMIN'; plan: 'FREE' | 'PREMIUM'
-  googleLinked: boolean; enabled: boolean; createdAt: string; lastSeenAt: string
+  id: string; username: string; email: string; displayName: string; role: 'USER' | 'ADMIN'; plan: 'FREE' | 'PREMIUM'; premiumUntil: string | null
+  hasPassword: boolean; googleLinked: boolean; enabled: boolean; createdAt: string; lastSeenAt: string
 }
 export interface Session { accessToken: string; refreshToken: string; user: User }
-export interface Stats { users: number; newThisWeek: number; activeThisMonth: number; googleLinked: number }
+export interface Stats {
+  users: number; newThisWeek: number; newLastWeek: number; activeToday: number; activeThisWeek: number; activeThisMonth: number
+  googleLinked: number; premium: number; turnedOff: number; admins: number; signUps: { day: string; count: number }[]
+}
 export interface UserPage { items: User[]; page: number; pages: number; total: number }
+export type Action = 'TURN_OFF' | 'TURN_ON' | 'EDIT' | 'MAKE_ADMIN' | 'REMOVE_ADMIN' | 'GIVE_PREMIUM' | 'END_PREMIUM' | 'SIGN_OUT' | 'SEND_RESET' | 'DELETE' | 'SETTINGS'
+export interface LogEntry { id: string; at: string; admin: string | null; targetId: string | null; target: string | null; action: Action; detail: string }
+export interface LogPage { items: LogEntry[]; page: number; pages: number; total: number }
+export interface UserDetail { user: User; emailVerified: boolean; sessions: number; log: LogEntry[] }
+export interface ServerStatus { startedAt: string; databaseMillis: number; databaseBytes: number; emailReady: boolean; googleReady: boolean }
 export interface AdConfig {
   adsEnabled: boolean; actionsBetweenInterstitials: number; minSecondsBetweenInterstitials: number
   quietSecondsAfterReward: number; maxInterstitialsPerDay: number; graceActions: number; minSupportedVersion: number
@@ -68,6 +76,12 @@ export async function signIn(identifier: string, password: string) {
 export async function signInWithGoogle(idToken: string) {
   session = null
   return (session = await api<Session>('POST', '/auth/google', { idToken }))
+}
+export const forgotPassword = (email: string) => api<void>('POST', '/auth/password/forgot', { email })
+export const resetPassword = (email: string, code: string, newPassword: string) => api<void>('POST', '/auth/password/reset', { email, code, newPassword })
+/** Every other device is signed out, so this one gets a new session. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  session = await api<Session>('POST', '/me/password', { currentPassword, newPassword })
 }
 export async function signOut() {
   const s = session
