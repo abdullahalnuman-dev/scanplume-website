@@ -15,3 +15,8 @@ VITE_PLAY_URL=
 
 # Address shown on the support and legal pages
 VITE_SUPPORT_EMAIL=support@scanplume.site
+
+# Named in the privacy policy and terms when filled in. Use the same name as
+# the developer name on Google Play, and the country whose law applies.
+VITE_PUBLISHER_NAME=
+VITE_LAW_COUNTRY=
