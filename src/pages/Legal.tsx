@@ -18,7 +18,9 @@ export function Privacy() {
       <h2>Google components</h2>
       <p>The scanner and text recognition use Google ML Kit. It processes images on the phone, and may send Google technical data such as performance and device details.</p>
       <h2>Permissions</h2>
-      <p>The app uses the internet for ads, sign-in and backup, and notifications if you allow them. It opens only the files you pick.</p>
+      <p>The app uses the internet for ads, sign-in and backup, and notifications if you allow them. It opens only the files you pick. It asks for the camera only when you read a code or use the simple camera, and those pictures stay on your phone.</p>
+      <h2>Your signature</h2>
+      <p>If you draw a signature, the app keeps it encrypted on your phone so you can use it again. It is not sent to us, and you can remove it at any time.</p>
       <h2>Deleting your data</h2>
       <p>Uninstalling the app removes the documents stored in it. You can <Link to="/delete-account">delete your account</Link> in the app or on this site. That removes your account record straight away. Files in your own Google Drive stay there until you delete them.</p>
       <h2>Children</h2>
