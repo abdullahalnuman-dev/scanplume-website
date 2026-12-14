@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, messageOf, type LogEntry } from '../api'
+import { ago, day, num, rich, t, time, translate, type Phrase } from './lang'
 
 /** What every page can ask the frame to do. */
 export const Frame = createContext<{ say: (text: string) => void; ended: (reason: string) => void }>({ say: () => {}, ended: () => {} })
@@ -32,29 +33,16 @@ export function useLoad<T>(key: string, load: () => Promise<T>) {
 }
 
 export const Trouble = ({ text, retry }: { text: string; retry?: () => void }) =>
-  <div className="trouble" role="alert"><p>{text}</p>{retry && <button className="btn quiet" onClick={retry}>Try again</button>}</div>
-
-export const num = (n: number) => n.toLocaleString('en-GB')
-export const day = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-export const time = (s: string) => new Date(s).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-export function ago(s: string) {
-  const m = Math.max(0, Math.round((Date.now() - Date.parse(s)) / 60000))
-  if (m < 1) return 'just now'
-  if (m > 30 * 1440) return day(s)
-  for (const [size, unit] of [[1440, 'day'], [60, 'hour'], [1, 'minute']] as const) {
-    const n = Math.floor(m / size)
-    if (n) return `${n} ${unit}${n > 1 ? 's' : ''} ago`
-  }
-}
+  <div className="trouble" role="alert"><p>{translate(text)}</p>{retry && <button className="btn quiet" onClick={retry}>{t('Try again')}</button>}</div>
 
 export const Face = ({ name }: { name: string }) => <i className="face" aria-hidden="true">{(name.trim()[0] ?? '?').toUpperCase()}</i>
 
 export function Pager({ page, pages, total, size, go }: { page: number; pages: number; total: number; size: number; go: (p: number) => void }) {
   if (!total) return null
   return (
-    <nav className="pager" aria-label="Pages">
-      <span>{num(page * size + 1)} to {num(Math.min((page + 1) * size, total))} of {num(total)}</span>
-      {pages > 1 && <><button className="btn quiet" disabled={page === 0} onClick={() => go(page - 1)}>Previous</button><button className="btn quiet" disabled={page + 1 >= pages} onClick={() => go(page + 1)}>Next</button></>}
+    <nav className="pager" aria-label={t('Pages')}>
+      <span>{t('{from} to {to} of {total}', { from: page * size + 1, to: Math.min((page + 1) * size, total), total })}</span>
+      {pages > 1 && <><button className="btn quiet" disabled={page === 0} onClick={() => go(page - 1)}>{t('Previous')}</button><button className="btn quiet" disabled={page + 1 >= pages} onClick={() => go(page + 1)}>{t('Next')}</button></>}
     </nav>
   )
 }
@@ -76,41 +64,40 @@ export function Ask({ title, body, yes, danger, type, act, close }: { title: str
       <form method="dialog" className="form" onSubmit={e => { e.preventDefault(); void go() }}>
         <h2 id="ask">{title}</h2>
         <div>{body}</div>
-        {type && <label>Type {type} to confirm<input value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} /></label>}
-        {error && <p className="error" role="alert">{error}</p>}
-        <div className="row"><button type="button" className="btn quiet" onClick={close}>Cancel</button><button className={danger ? 'btn danger' : 'btn'} disabled={busy || (!!type && typed !== type)}>{yes}</button></div>
+        {type && <label>{t('Type {word} to confirm', { word: type })}<input value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} /></label>}
+        {error && <p className="error" role="alert">{translate(error)}</p>}
+        <div className="row"><button type="button" className="btn quiet" onClick={close}>{t('Cancel')}</button><button className={danger ? 'btn danger' : 'btn'} disabled={busy || (!!type && typed !== type)}>{yes}</button></div>
       </form>
     </dialog>
   )
 }
 
-export const settingNames: Record<string, string> = {
-  adsEnabled: 'Full-screen ads', actionsBetweenInterstitials: 'Finished actions between ads', minSecondsBetweenInterstitials: 'Seconds between ads',
-  quietSecondsAfterReward: 'Quiet seconds after a chosen ad', maxInterstitialsPerDay: 'Most ads per day', graceActions: 'First actions without ads', minSupportedVersion: 'Oldest app version',
+const settingNames: Record<string, Phrase> = {
+  adsEnabled: 'Full-screen ads', actionsBetweenInterstitials: 'Finished actions between ads', minSecondsBetweenInterstitials: 'Shortest time between ads',
+  quietSecondsAfterReward: 'Quiet time after a chosen ad', maxInterstitialsPerDay: 'Most ads in a day', graceActions: 'First actions without ads', minSupportedVersion: 'Oldest app version',
 }
-/** "graceActions 2 to 3" becomes "First actions without ads: 2 to 3". */
+const value = (v: string) => v === 'true' ? t('on') : v === 'false' ? t('off') : num(Number(v))
+/** The server writes short English notes: "graceActions 2 to 3", "Until 2027-01-12" or a fixed sentence. */
 const readable = (detail: string) => detail.split(', ').map(c => {
-  const [name = '', ...rest] = c.split(' ')
-  return settingNames[name] ? `${settingNames[name]}: ${rest.join(' ').replaceAll('true', 'on').replaceAll('false', 'off')}` : c
-}).join('. ')
+  const [, name = '', before = '', after = ''] = /^(\w+) (\w+) to (\w+)$/.exec(c) ?? []
+  const until = /^Until (\d{4}-\d\d-\d\d)$/.exec(c)?.[1]
+  return settingNames[name] ? t('{setting}: {before} to {after}', { setting: t(settingNames[name]), before: value(before), after: value(after) }) : until ? t('Until {date}', { date: day(until) }) : translate(c)
+}).join('; ')
 
-const verbs: Record<LogEntry['action'], [string, string?]> = {
-  TURN_OFF: ['turned off'], TURN_ON: ['turned on'], EDIT: ['edited'], MAKE_ADMIN: ['made', 'an admin'], REMOVE_ADMIN: ['removed admin access from'], GIVE_PREMIUM: ['gave Premium to'],
-  END_PREMIUM: ['ended Premium for'], SIGN_OUT: ['signed out every device of'], SEND_RESET: ['sent a password reset to'], DELETE: ['deleted an account'], SETTINGS: ['changed the ad settings'],
+const sentences: Record<LogEntry['action'], Phrase> = {
+  TURN_OFF: '{admin} turned off {target}', TURN_ON: '{admin} turned on {target}', EDIT: '{admin} edited {target}', MAKE_ADMIN: '{admin} made {target} an admin', REMOVE_ADMIN: '{admin} removed admin access from {target}',
+  GIVE_PREMIUM: '{admin} gave Premium to {target}', END_PREMIUM: '{admin} ended Premium for {target}', SIGN_OUT: '{admin} signed out every device of {target}', SEND_RESET: '{admin} sent a password reset to {target}',
+  DELETE: '{admin} deleted an account', SETTINGS: '{admin} changed the ad settings',
 }
 
 export function Log({ items, about }: { items: LogEntry[]; about?: boolean }) {
-  if (!items.length) return <p className="none">{about ? 'No admin has changed this account.' : 'No changes yet. Everything an admin changes is listed here.'}</p>
+  if (!items.length) return <p className="none">{t(about ? 'No admin has changed this account.' : 'No changes yet. Everything an admin changes is listed here.')}</p>
   return (
-    <ol className="log">{items.map(e => {
-      const [verb, after] = verbs[e.action]
-      const whole = e.action === 'DELETE' || e.action === 'SETTINGS'
-      return (
-        <li key={e.id}>
-          <p><b>{e.admin ?? 'A former admin'}</b> {verb} {!whole && (about ? 'this account' : e.target ? <Link to={`/admin/users/${e.targetId}`}>{e.target}</Link> : 'a deleted account')} {after}{e.detail && <span>{readable(e.detail)}</span>}</p>
-          <time dateTime={e.at} title={`${day(e.at)}, ${time(e.at)}`}>{about ? day(e.at) : ago(e.at)}</time>
-        </li>
-      )
-    })}</ol>
+    <ol className="log">{items.map(e => (
+      <li key={e.id}>
+        <p>{rich(sentences[e.action], { admin: <b>{e.admin ?? t('A former admin')}</b>, target: about ? t('this account') : e.target ? <Link to={`/admin/users/${e.targetId}`}>{e.target}</Link> : t('a deleted account') })}{e.detail && <span>{readable(e.detail)}</span>}</p>
+        <time dateTime={e.at} title={`${day(e.at)}, ${time(e.at)}`}>{about ? day(e.at) : ago(e.at)}</time>
+      </li>
+    ))}</ol>
   )
 }

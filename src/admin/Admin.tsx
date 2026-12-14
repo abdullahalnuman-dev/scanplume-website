@@ -7,6 +7,7 @@ import Account from './Account'
 import Activity from './Activity'
 import Ads from './Ads'
 import { Frame } from './kit'
+import { PickLang, savedLang, saveLang, setLang, t, translate, type Lang } from './lang'
 import Overview from './Overview'
 import UserPage from './UserPage'
 import Users from './Users'
@@ -23,11 +24,16 @@ const pages: [keyof typeof icons, string][] = [['Overview', '/admin'], ['Users',
 
 export default function Admin() {
   const [role, setRole] = useState(getSession()?.user.role)
+  const [lang, pick] = useState<Lang>(savedLang)
+  setLang(lang)
+  const choose = (l: Lang) => { saveLang(l); pick(l) }
   const [why, setWhy] = useState('')
   const [toast, setToast] = useState('')
   const timer = useRef(0)
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
+
+  useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = 'en' } }, [lang])
 
   const say = useCallback((text: string) => { setToast(text); clearTimeout(timer.current); timer.current = window.setTimeout(() => setToast(''), 5000) }, [])
   const ended = useCallback((reason: string) => { void signOut(); setRole(undefined); setWhy(reason) }, [])
@@ -35,20 +41,22 @@ export default function Admin() {
 
   if (role !== 'ADMIN') return (
     <section className="gate">
-      <Meta title="Admin" />
+      <Meta title={t('Admin')} />
       <img src="/icon.svg" alt="" width="56" height="56" />
-      {role ? <><h1>This account is not an admin</h1><p>Ask an admin to give it access, or use another account.</p><button className="btn" onClick={leave}>Sign in as someone else</button></>
-        : <><h1>Scanplume admin</h1>{why && <p role="status">{why}</p>}<SignIn onDone={s => { setWhy(''); setRole(s.user.role) }} /></>}
+      {role ? <><h1>{t('This account is not an admin')}</h1><p>{t('Ask an admin to give it access, or use another account.')}</p><button className="btn" onClick={leave}>{t('Sign in as someone else')}</button></>
+        : <><h1>{t('Scanplume admin')}</h1>{why && <p role="status">{translate(why)}</p>}<SignIn t={translate} locale={lang} onDone={s => { setWhy(''); setRole(s.user.role) }} /></>}
+      <PickLang now={lang} pick={choose} />
     </section>
   )
   return (
     <Frame value={{ say, ended }}>
       <div className="admin">
-        <Meta title="Admin" />
+        <Meta title={t('Admin')} />
         <aside>
           <span className="brand"><img src="/icon.svg" alt="" width="34" height="34" />Scanplume</span>
-          <nav aria-label="Admin">{pages.map(([name, to]) => <NavLink key={name} to={to} end={to === '/admin'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>{name}</NavLink>)}</nav>
-          <button onClick={leave}>Sign out</button>
+          <nav aria-label={t('Admin')}>{pages.map(([name, to]) => <NavLink key={name} to={to} end={to === '/admin'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>{t(name)}</NavLink>)}</nav>
+          <PickLang now={lang} pick={choose} />
+          <button className="leave-now" onClick={leave}>{t('Sign out')}</button>
         </aside>
         <main>
           <Routes>
@@ -57,7 +65,7 @@ export default function Admin() {
             <Route path="users/:id" element={<UserPage />} />
             <Route path="ads" element={<Ads />} />
             <Route path="activity" element={<Activity />} />
-            <Route path="account" element={<Account leave={leave} />} />
+            <Route path="account" element={<Account leave={leave} language={<PickLang now={lang} pick={choose} />} />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>
