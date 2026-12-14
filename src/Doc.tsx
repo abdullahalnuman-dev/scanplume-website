@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { SUPPORT_EMAIL } from './api'
 
 /** Change this whenever the privacy policy or the terms change. */
-export const UPDATED = '13 December 2026'
+export const UPDATED = '14 December 2026'
 
 /** Optional, set at build time. The policies name them when they are filled in. */
 export const PUBLISHER: string = import.meta.env.VITE_PUBLISHER_NAME ?? ''

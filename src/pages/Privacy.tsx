@@ -70,7 +70,7 @@ const parts: Part[] = [
       ['Advertising ID and Android’s ad services', 'Showing and measuring ads'],
       ['Run in the background', 'Finishing a backup or reading the text of a new document'],
     ]} />
-    <p>The app does not ask for access to all your files or photos. It opens only what you pick or share with it.</p>
+    <p>The app does not ask for access to all your files or photos. It opens only what you pick or share with it. It does not ask for your contacts either: when you scan a business card, the app reads it on your phone and opens your contacts app with the details filled in. Nothing is saved until you save it there.</p>
   </> },
   { id: 'share', title: 'Who we share information with', body: <>
     <p>We do not sell your personal information for money. We share it only with:</p>

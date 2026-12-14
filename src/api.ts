@@ -1,5 +1,5 @@
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8085/api/v1'
-export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@scanplume.site'
+export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL ?? 'scanplume@outlook.com'
 export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 
 export interface User {

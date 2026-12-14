@@ -33,10 +33,10 @@ const steps = [
 ]
 
 const groups: { tint: string; title: string; items: [string, string, boolean?][] }[] = [
-  { tint: 'iris', title: 'Make something', items: [['Photos to PDF', 'pictures you already have, in one file'], ['ID card', 'both sides on one page'], ['Form photo', 'the exact size and KB limit a form asks for'], ['QR code', 'for a link, Wi-Fi or contact']] },
-  { tint: 'coral', title: 'Change a PDF', items: [['Sign and mark up', 'signature, pen, highlighter, notes'], ['Arrange', 'move, turn, delete or split out pages'], ['Merge', 'several PDFs into one'], ['Make smaller', 'to fit an upload limit'], ['Watermark', 'your own words across the page', true], ['Page numbers', 'at the bottom of each page', true]] },
+  { tint: 'iris', title: 'Make something', items: [['Photos to PDF', 'pictures you already have, in one file'], ['ID card', 'both sides on one page'], ['Form photo', 'the exact size and KB limit a form asks for'], ['QR code', 'for a link, Wi-Fi or contact'], ['Book pages', 'two pages in one photo, cut apart and straightened'], ['Business card', 'saved as a contact']] },
+  { tint: 'coral', title: 'Change a PDF', items: [['Sign and mark up', 'signature, pen, highlighter, notes'], ['Fill in a form', 'type into the boxes of a PDF form'], ['Change text', 'correct a line in a typed PDF'], ['Arrange', 'move, turn, delete or split out pages'], ['Merge', 'several PDFs into one'], ['Make smaller', 'to fit an upload limit'], ['Watermark', 'your own words across the page', true], ['Page numbers', 'at the bottom of each page', true]] },
   { tint: 'teal', title: 'Use the words', items: [['Read the text', 'copy it, search it or listen to it'], ['Searchable PDF', 'find words in any PDF app', true], ['Read a code', 'QR codes and barcodes'], ['PDF to images', 'each page as a picture', true]] },
-  { tint: 'violet', title: 'Keep it safe', items: [['Add a password', 'a locked copy of a PDF', true], ['Remove a password', 'if you know it'], ['App lock', 'open Scanplume with your fingerprint or face'], ['Drive backup', 'to your own Google Drive, if you turn it on']] },
+  { tint: 'violet', title: 'Keep it safe', items: [['Hide private details', 'black out numbers, names or faces for good'], ['Add a password', 'a locked copy of a PDF', true], ['Remove a password', 'if you know it'], ['App lock', 'open Scanplume with your fingerprint or face'], ['Drive backup', 'to your own Google Drive, if you turn it on']] },
 ]
 
 const languages: [string, string][] = [
